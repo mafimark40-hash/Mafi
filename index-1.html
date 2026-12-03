@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0e17" />
+  <title>D3 Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-theme="dark" data-lang="ar">
+  <!-- Splash -->
+  <div id="splash" class="splash">
+    <div class="splash-logo">
+      <div class="logo-mark">D3</div>
+      <div class="logo-text">Chat</div>
+    </div>
+    <div class="splash-sub" data-i18n="splash_sub">مراسلة فورية آمنة</div>
+  </div>
+
+  <!-- Auth -->
+  <section id="view-auth" class="view hidden">
+    <div class="auth-shell">
+      <div class="auth-brand">
+        <div class="logo-mark lg">D3</div>
+        <h1>D3 Chat</h1>
+        <p data-i18n="auth_tagline">تواصل بأناقة. محادثات ومكالمات فورية.</p>
+      </div>
+
+      <div class="auth-card" id="auth-phone-step">
+        <h2 data-i18n="login_title">تسجيل الدخول</h2>
+        <p class="muted" data-i18n="login_desc">أدخل رقم هاتفك لتلقي رمز التحقق</p>
+        <label class="field-label" data-i18n="phone_label">رقم الهاتف</label>
+        <div class="phone-row">
+          <select id="country-code" class="select country">
+            <option value="+20">🇪🇬 +20</option>
+            <option value="+966">🇸🇦 +966</option>
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+965">🇰🇼 +965</option>
+            <option value="+974">🇶🇦 +974</option>
+            <option value="+973">🇧🇭 +973</option>
+            <option value="+968">🇴🇲 +968</option>
+            <option value="+962">🇯🇴 +962</option>
+            <option value="+961">🇱🇧 +961</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+          </select>
+          <input id="phone-input" type="tel" inputmode="numeric" placeholder="1001234567" class="input grow" autocomplete="tel" />
+        </div>
+        <button id="btn-send-otp" class="btn primary block" data-i18n="send_otp">إرسال رمز التحقق</button>
+        <p class="hint" data-i18n="demo_hint">نسخة تجريبية: أي رقم ثم الرمز 123456</p>
+      </div>
+
+      <div class="auth-card hidden" id="auth-otp-step">
+        <button class="back-link" id="btn-back-phone" type="button">← <span data-i18n="back">رجوع</span></button>
+        <h2 data-i18n="otp_title">رمز التحقق</h2>
+        <p class="muted" id="otp-sent-to"></p>
+        <div class="otp-inputs" id="otp-inputs">
+          <input maxlength="1" inputmode="numeric" class="otp" />
+          <input maxlength="1" inputmode="numeric" class="otp" />
+          <input maxlength="1" inputmode="numeric" class="otp" />
+          <input maxlength="1" inputmode="numeric" class="otp" />
+          <input maxlength="1" inputmode="numeric" class="otp" />
+          <input maxlength="1" inputmode="numeric" class="otp" />
+        </div>
+        <button id="btn-verify-otp" class="btn primary block" data-i18n="verify">تأكيد</button>
+        <button id="btn-resend" class="btn ghost block" data-i18n="resend">إعادة إرسال الرمز</button>
+      </div>
+
+      <div class="auth-card hidden" id="auth-profile-step">
+        <h2 data-i18n="setup_profile">إعداد الملف الشخصي</h2>
+        <div class="avatar-picker">
+          <div class="avatar xl neon" id="profile-avatar-preview">أ</div>
+          <button type="button" class="btn ghost sm" id="btn-change-avatar" data-i18n="change_photo">تغيير الصورة</button>
+        </div>
+        <label class="field-label" data-i18n="display_name">الاسم</label>
+        <input id="display-name" class="input" type="text" maxlength="40" placeholder="اسمك" />
+        <label class="field-label" data-i18n="username">اسم المستخدم</label>
+        <input id="username" class="input" type="text" maxlength="24" placeholder="@username" dir="ltr" />
+        <button id="btn-finish-profile" class="btn primary block" data-i18n="continue">متابعة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- App shell -->
+  <section id="view-app" class="view hidden">
+    <aside class="sidebar" id="sidebar">
+      <header class="side-header">
+        <div class="brand-mini">
+          <span class="logo-mark sm">D3</span>
+          <span class="brand-name">D3 Chat</span>
+        </div>
+        <div class="side-actions">
+          <button class="icon-btn" id="btn-theme" title="Theme" aria-label="Theme">◐</button>
+          <button class="icon-btn" id="btn-lang" title="Language">EN</button>
+          <button class="icon-btn" id="btn-new-chat" title="New chat">✎</button>
+        </div>
+      </header>
+
+      <div class="search-wrap">
+        <input id="global-search" class="input search" type="search" data-i18n-placeholder="search_placeholder" placeholder="بحث في المحادثات..." />
+      </div>
+
+      <nav class="tabs" id="main-tabs">
+        <button class="tab active" data-tab="chats" data-i18n="tab_chats">المحادثات</button>
+        <button class="tab" data-tab="calls" data-i18n="tab_calls">المكالمات</button>
+        <button class="tab" data-tab="contacts" data-i18n="tab_contacts">الجهات</button>
+      </nav>
+
+      <div class="list-pane" id="list-chats"></div>
+      <div class="list-pane hidden" id="list-calls"></div>
+      <div class="list-pane hidden" id="list-contacts"></div>
+
+      <footer class="side-footer">
+        <button class="user-chip" id="btn-open-profile">
+          <div class="avatar neon" id="me-avatar">أ</div>
+          <div class="user-meta">
+            <strong id="me-name">أنا</strong>
+            <span id="me-status" class="online-dot" data-i18n="online">متصل</span>
+          </div>
+        </button>
+        <button class="icon-btn" id="btn-admin" title="Admin">⚙</button>
+      </footer>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="empty-state" id="empty-chat">
+        <div class="logo-mark xl">D3</div>
+        <h2 data-i18n="empty_title">اختر محادثة</h2>
+        <p class="muted" data-i18n="empty_desc">ابدأ محادثة جديدة أو اختر من القائمة</p>
+      </div>
+
+      <div class="chat-panel hidden" id="chat-panel">
+        <header class="chat-header">
+          <button class="icon-btn mobile-only" id="btn-back-list">←</button>
+          <div class="avatar neon" id="chat-avatar">?</div>
+          <div class="chat-meta">
+            <strong id="chat-title">—</strong>
+            <span class="muted sm" id="chat-subtitle">—</span>
+          </div>
+          <div class="chat-actions">
+            <button class="icon-btn" id="btn-voice-call" title="Voice">📞</button>
+            <button class="icon-btn" id="btn-video-call" title="Video">🎥</button>
+            <button class="icon-btn" id="btn-chat-menu" title="Menu">⋮</button>
+          </div>
+        </header>
+        <div class="messages" id="messages"></div>
+        <div class="composer">
+          <button class="icon-btn" id="btn-attach" title="Attach">📎</button>
+          <input id="message-input" class="input grow" type="text" data-i18n-placeholder="message_placeholder" placeholder="اكتب رسالة..." autocomplete="off" />
+          <button class="icon-btn" id="btn-voice-note" title="Voice note">🎤</button>
+          <button class="btn primary icon" id="btn-send" title="Send">➤</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Profile modal -->
+  <div class="modal hidden" id="modal-profile">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h3 data-i18n="profile">الملف الشخصي</h3>
+        <button class="icon-btn" data-close="modal-profile">✕</button>
+      </header>
+      <div class="modal-body profile-body">
+        <div class="avatar xl neon" id="modal-avatar">أ</div>
+        <label class="field-label" data-i18n="display_name">الاسم</label>
+        <input id="edit-name" class="input" type="text" />
+        <label class="field-label" data-i18n="username">اسم المستخدم</label>
+        <input id="edit-username" class="input" type="text" dir="ltr" />
+        <label class="field-label" data-i18n="phone_label">رقم الهاتف</label>
+        <input id="edit-phone" class="input" type="text" dir="ltr" readonly />
+        <div class="privacy-block">
+          <h4 data-i18n="privacy">الخصوصية</h4>
+          <label class="switch-row"><span data-i18n="show_last_seen">آخر ظهور</span><input type="checkbox" id="priv-lastseen" checked /></label>
+          <label class="switch-row"><span data-i18n="show_photo">الصورة الشخصية</span><input type="checkbox" id="priv-photo" checked /></label>
+          <label class="switch-row"><span data-i18n="show_number">رقم الهاتف</span><input type="checkbox" id="priv-phone" /></label>
+        </div>
+        <button class="btn primary block" id="btn-save-profile" data-i18n="save">حفظ</button>
+        <button class="btn danger ghost block" id="btn-logout" data-i18n="logout">تسجيل الخروج</button>
+        <button class="btn danger block" id="btn-delete-account" data-i18n="delete_account">حذف الحساب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New chat modal -->
+  <div class="modal hidden" id="modal-new-chat">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h3 data-i18n="new_chat">محادثة جديدة</h3>
+        <button class="icon-btn" data-close="modal-new-chat">✕</button>
+      </header>
+      <div class="modal-body">
+        <input id="new-chat-search" class="input" type="search" data-i18n-placeholder="search_users" placeholder="ابحث بالاسم أو الرقم..." />
+        <div class="picker-list" id="new-chat-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming call overlay -->
+  <div class="call-overlay hidden" id="call-overlay">
+    <div class="call-card">
+      <div class="avatar xl neon" id="call-avatar">?</div>
+      <h2 id="call-name">—</h2>
+      <p class="muted" id="call-type" data-i18n="incoming_voice">مكالمة صوتية واردة</p>
+      <div class="call-btns">
+        <button class="call-btn decline" id="btn-decline">✕</button>
+        <button class="call-btn accept" id="btn-accept">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active call UI -->
+  <div class="call-active hidden" id="call-active">
+    <div class="call-stage">
+      <div class="avatar huge neon" id="active-call-avatar">?</div>
+      <h2 id="active-call-name">—</h2>
+      <p class="muted" id="call-timer">00:00</p>
+      <div class="call-controls">
+        <button class="ctrl" id="btn-mute">🔇</button>
+        <button class="ctrl danger" id="btn-hangup">✕</button>
+        <button class="ctrl" id="btn-speaker">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <section id="view-admin" class="view hidden">
+    <div class="admin-shell">
+      <aside class="admin-nav">
+        <div class="brand-mini">
+          <span class="logo-mark sm">D3</span>
+          <span>Admin</span>
+        </div>
+        <button class="admin-link active" data-admin="overview" data-i18n="admin_overview">نظرة عامة</button>
+        <button class="admin-link" data-admin="users" data-i18n="admin_users">المستخدمون</button>
+        <button class="admin-link" data-admin="reports" data-i18n="admin_reports">البلاغات</button>
+        <button class="admin-link" data-admin="groups" data-i18n="admin_groups">المجموعات</button>
+        <button class="admin-link" data-admin="notify" data-i18n="admin_notify">إشعارات</button>
+        <button class="admin-link" data-admin="audit" data-i18n="admin_audit">سجل العمليات</button>
+        <button class="btn ghost block mt" id="btn-exit-admin" data-i18n="back_to_app">العودة للتطبيق</button>
+      </aside>
+      <div class="admin-content">
+        <header class="admin-header">
+          <h1 id="admin-title" data-i18n="admin_overview">نظرة عامة</h1>
+          <div class="admin-badge">OWNER</div>
+        </header>
+        <div id="admin-overview" class="admin-pane"></div>
+        <div id="admin-users" class="admin-pane hidden"></div>
+        <div id="admin-reports" class="admin-pane hidden"></div>
+        <div id="admin-groups" class="admin-pane hidden"></div>
+        <div id="admin-notify" class="admin-pane hidden"></div>
+        <div id="admin-audit" class="admin-pane hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
